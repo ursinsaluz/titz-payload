@@ -241,3 +241,25 @@ test('schema.ts extrahiert Schweizer Preise sauber und setzt Zeitzonen-Offset', 
   expect(anlass.startDate).toBe('2026-11-20T18:00:00+01:00')
   expect(istKommenderAnlass({ rhythmus: 'einmalig', datum: 'ungueltig' })).toBe(false)
 })
+
+test('Aktuelles zeigt sechs Karten direkt und die übrigen im aufklappbaren Bereich', async ({
+  page,
+}) => {
+  await page.goto('/')
+
+  const initialCards = page.locator('#aktuelles .news__inner > .news__grid .news__card')
+  await expect(initialCards).toHaveCount(6)
+
+  const more = page.locator('#aktuelles details.news__more')
+  await expect(more).toBeVisible()
+  await expect(more).not.toHaveAttribute('open', '')
+
+  const trigger = more.locator('summary')
+  await expect(trigger).toContainText('Weitere Nachrichten aus meinem Umfeld')
+  await trigger.click()
+
+  await expect(more).toHaveAttribute('open', '')
+  const moreCards = more.locator('.news__card')
+  expect(await moreCards.count()).toBeGreaterThan(0)
+  await expect(moreCards.first()).toBeVisible()
+})
